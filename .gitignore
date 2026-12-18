@@ -1,0 +1,22 @@
+# Python / uv
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+report/main.pdf
+
+# Figures saved by the notebook in the working directory (copies live in report/figures/)
+/mse_vs_M.pdf
+/weights_scenarioA.pdf
