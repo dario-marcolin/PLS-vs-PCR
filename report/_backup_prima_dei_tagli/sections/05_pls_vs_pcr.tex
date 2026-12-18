@@ -1,0 +1,78 @@
+% =====================================================================
+% SECTION 5: PLS vs PCR                         (~1 page)
+% Owner: BOTH, after the PCR lecture
+% Must be understandable to non-experts (requirement of the assignment)
+% =====================================================================
+\section{PLS versus PCR}
+\label{sec:pls-vs-pcr}
+
+PCR also replaces the $p$ predictors with $M$
+components and then regresses $\y$ on them; the difference lies in how the components
+are built. PCR looks only at $\X$ and keeps the directions of maximal variance,
+whereas PLS also looks at $\y$.
+
+\subsection{The core difference}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & PCR & PLS \\
+\midrule
+Direction chosen to & maximize $\operatorname{Var}(\X\w)$ & maximize $\operatorname{Cov}(\X\w, \y)$ \\
+Looks at $\y$ to build components & No (unsupervised) & Yes (supervised) \\
+Uses $\y$ afterwards & Yes (final regression) & Yes (also to build components) \\
+With all components & Gives OLS & Gives OLS \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+PCR is a two-stage method: first compress $\X$ without looking at $\y$, then
+regress. It implicitly assumes that the directions along which the predictors
+vary most are the ones that explain $\y$. This is often reasonable but not
+guaranteed. PLS removes this assumption by letting $\y$ guide the compression.
+
+\subsection{An example where they differ}
+
+Take two predictors. $x_1$ varies a lot (variance $9$) but has nothing to do
+with $y$; $x_2$ varies little (variance $0.25$) but drives $y$, say
+$y = 4x_2 + \varepsilon$. For instance $x_1$ is the daily number of visitors in
+a shopping street, which fluctuates widely, and $x_2$ a small, steady indicator
+that actually determines sales $y$.
+
+\begin{itemize}
+  \item \textbf{PCR} with one component picks the direction of largest
+    variance, which is $x_1$. The resulting score is unrelated to $y$ and the
+    model predicts no better than the average of $y$. The useful direction
+    $x_2$ comes last in PCR's list, so PCR needs both components to recover it.
+  \item \textbf{PLS} computes the weights from the covariances with $y$:
+    $\operatorname{Cov}(x_1, y) = 0$ and
+    $\operatorname{Cov}(x_2, y) = 4 \times 0.25 = 1$. Hence $w_1 = (0, 1)$: the
+    first score is $x_2$ itself, and one component is enough.
+\end{itemize}
+
+Conversely, if $\y$ depends mostly on the high-variance directions
+of $\X$, PCR and PLS choose nearly the same components, and there is little to
+choose between them. The two methods differ when the useful information is not
+on the dominant directions of $\X$. It is a bit like asking two people to
+summarize a large city for a reader who wants to guess house prices. One
+reports what changes most between districts, such as tourist crowds and
+traffic, whether or not it relates to prices. The other keeps only the
+differences that tell something about prices, such as schools, transport links
+and crime. If the biggest differences are also what drives prices, the two
+summaries are alike. If not, the first has thrown away exactly what the reader
+needed.
+
+(To keep this example simple we used raw, unstandardized predictors; with
+standardized ones the same phenomenon appears whenever groups of correlated
+predictors dominate the variance of $\X$ while the signal lies elsewhere.)
+
+\subsection{Practical trade-offs}
+
+Because PLS uses $\y$ to build its components, it can reduce the bias of the
+compressed model (it keeps relevant directions that PCR may discard), but it
+can increase its variance (the components now partly adapt to the noise in
+$\y$). As noted by \citet{james2021}, the result is that PLS often does not outperform PCR or ridge regression in practice. PCR has the advantage of simplicity:
+its components do not depend on $\y$, so they can be reused for several response
+variables. Both methods require choosing the scale of the predictors and the
+number of components $M$, usually by cross-validation. The choice between them
+is therefore an empirical question, to be settled by comparing cross-validated prediction errors.

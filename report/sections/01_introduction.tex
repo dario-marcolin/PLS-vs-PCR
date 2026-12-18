@@ -1,0 +1,14 @@
+\section{Introduction}
+\label{sec:intro}
+
+Linear regression estimated by ordinary least squares (OLS) is the standard starting point for modeling a response $\y$ as a function of $p$ predictors, but it requires conditions on the predictors that often fail in real data. To see where these problems come from, recall the OLS estimator:
+\[
+\hat{\bm{\beta}}^{\mathrm{OLS}} = (\X\T\X)^{-1}\X\T\y,
+\]
+where $\y$ is the response vector of $n$ observations and $\X$ is the $n \times p$ matrix of predictors, both centered. Here, $\X\T\y$ is proportional to the covariances between each predictor and the response, taken one at a time, while the inverse of $\X\T\X$ adjusts these quantities for the correlations among predictors, so that each coefficient measures the effect of one variable holding the others fixed.
+
+Estimating a linear regression by OLS depends entirely on the possibility of inverting $\X\T\X$. When predictors are strongly correlated (multicollinearity), $\X\T\X$ is nearly singular, so the estimated coefficients have high variance and are unstable. Moreover, when $p > n$, the inverse does not exist because $\mathrm{rank}(\X) \le n < p$: the solution is not unique, and the model can overfit.
+
+A common solution to these problems is to reduce the dimensionality, replacing the $p$ predictors with a smaller set of $M$ components $\Z = [\z_1, \dots, \z_M]$. The components are linear combinations of the original predictors, uncorrelated and few ($M < n$), so $\Z\T\Z$ is small and invertible and OLS can be safely computed on them.
+
+Partial least squares (PLS) is one such method. Unlike principal component regression (PCR), which builds the components from $\X$ alone, PLS also uses $\y$ to construct them. Section~\ref{sec:intuition} presents the intuition behind PLS, Section~\ref{sec:algorithm} the algorithm, Section~\ref{sec:empirical} an empirical comparison of PLS and PCR on simulated data, Section~\ref{sec:pls-vs-pcr} the differences between the two methods, and Section~\ref{sec:conclusion} concludes.

@@ -1,0 +1,15 @@
+\section{The intuition behind PLS}
+\label{sec:intuition}
+
+Imagine you must describe a hundred apartments with a few numbers so that
+someone can guess their rent. You have dozens of measurements per apartment
+(surface, rooms, floor, distance to the metro, noise\ldots), many of them telling nearly the same story, so you combine them into two or three ``scores'', each a weighted mix of the measurements. How should the weights be chosen? One answer is to capture as much of the differences between apartments as possible, whatever the rent (this is what PCR does). PLS gives another answer: capture the differences that are \emph{useful to predict the rent}.
+
+To do so, PLS gives each predictor $\mathbf{x}_j$ a weight proportional to how strongly it moves together with $\y$, i.e.\ to $\operatorname{Cov}(\mathbf{x}_j, \y)$: predictors strongly linked to $\y$ get a large weight, unrelated ones a weight close to zero. Equivalently, PLS chooses the unit-length weight vector $\w$ that maximizes $\operatorname{Cov}(\X\w, \y)$, where
+\[
+  \operatorname{Cov}(\X\w, \y)^2
+  = \operatorname{Corr}(\X\w, \y)^2 \times \operatorname{Var}(\X\w) \times \operatorname{Var}(\y).
+\]
+Since $\operatorname{Var}(\y)$ does not depend on $\w$, PLS looks for a direction with both a high variance (the score carries a lot of the information in $\X$) and a high correlation with $\y$ (this information is relevant). A direction that varies a lot but is unrelated to $\y$ is of no use, and one strongly related to $\y$ that barely varies carries too little signal to be reliable.
+
+Once the first component is built, PLS removes what it explains from both $\X$ and $\y$ and repeats the procedure on what is left, so that each new component brings new information and is uncorrelated with the previous ones. It stops after $M$ components and fits a small, stable regression of $\y$ on them.

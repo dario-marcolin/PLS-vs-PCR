@@ -1,0 +1,70 @@
+% =====================================================================
+% SECTION 2: THE INTUITION BEHIND PLS           (~0.75 page)
+% Owner: Person A (theory)
+% Main source: ISLR Section 6.3.2 \citep{james2021}
+% =====================================================================
+\section{The intuition behind PLS}
+\label{sec:intuition}
+
+PLS builds a few new variables, called components (or scores), out of many
+predictors, and it builds them with the variable we want to predict in mind.
+
+\paragraph{An everyday picture.}
+Imagine you must describe a hundred apartments with a few numbers so that
+someone can guess their rent. You have dozens of measurements per apartment
+(surface, number of rooms, floor, distance to the metro, noise, street
+width\ldots), many of them telling nearly the same story. You cannot keep them
+all, so you combine them into two or three ``scores'', each one a weighted mix
+of the original measurements. The whole question is: how do we choose the
+weights? A first answer is to build scores that capture as much of the
+differences between apartments as possible, whatever the rent. PLS gives
+another answer: build scores that capture the differences between apartments
+that are \emph{useful to predict the rent}.
+
+\paragraph{How the weights are chosen.}
+Take the first component. For each predictor $\mathbf{x}_j$, PLS asks: ``how strongly does
+it move together with $\y$?'' This is measured by the covariance between $\mathbf{x}_j$
+and $\y$ (for standardized predictors it is, up to a constant, the coefficient
+of the simple regression of $\y$ on $\mathbf{x}_j$ alone). The weight of $\mathbf{x}_j$ is
+proportional to this number:
+\[
+  w_{1j} = c \cdot \operatorname{Cov}(\mathbf{x}_j, \y),
+\]
+where $c$ is a single constant, identical for all predictors, that only
+rescales the weights so that $\w_1$ has unit length. A predictor with twice the
+covariance therefore receives twice the weight. Predictors strongly linked to
+$\y$ get a large weight, unrelated ones a weight close to zero. The first component
+is then $\z_1 = \sum_j w_{1j} \mathbf{x}_j$, one number per observation.
+
+\paragraph{Why this is a good compromise.}
+PLS chooses the unit-length weight vector $\w$ that maximizes
+$\operatorname{Cov}(\X\w, \y)$. This covariance combines two ingredients:
+\[
+  \operatorname{Cov}(\X\w, \y)^2
+  = \operatorname{Corr}(\X\w, \y)^2 \times \operatorname{Var}(\X\w) \times \operatorname{Var}(\y).
+\]
+Since $\operatorname{Var}(\y)$ does not depend on $\w$, maximizing the covariance means
+looking for a direction with both a high variance (the score carries a lot of
+the information in $\X$) and a high correlation with $\y$ (this information is
+relevant). A direction that varies a lot but is unrelated to $\y$ is of no use,
+and a direction strongly related to $\y$ that barely varies carries too little
+signal to be reliable.
+
+\paragraph{Building the next components.}
+Once $\z_1$ is built, we remove what it explains from both the predictors and
+$\y$, and repeat the same procedure on what is left. Each new component therefore
+brings new information, and the components are uncorrelated with each other. We
+stop after $M$ components and finish with a small, stable regression of $\y$ on
+$\z_1, \ldots, \z_M$. Formally, the same components rebuild both sides:
+\[
+  \X \approx \Z\P\T
+  \qquad\text{and}\qquad
+  \y \approx \Z\dvec.
+\]
+
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.6\textwidth]{fig_intuition_2d.pdf}
+%   \caption{Direction of the first PLS component on simulated data.}
+%   \label{fig:intuition}
+% \end{figure}

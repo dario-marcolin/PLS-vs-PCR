@@ -1,0 +1,50 @@
+% ---------- Layout ----------
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{parskip}
+
+% ---------- Math ----------
+\usepackage{amsmath,amssymb,bm}
+
+% ---------- Figures & tables ----------
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+
+% ---------- Algorithm box ----------
+\usepackage[ruled,vlined]{algorithm2e}
+
+% ---------- References & links ----------
+\usepackage[round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{cleveref}
+
+% ---------- To-do notes (remove before submission) ----------
+\usepackage{xcolor}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{TODO:} #1}}
+\newcommand{\hamza}[1]{\textcolor{orange}{\textbf{[Hamza]} #1}}
+\newcommand{\dario}[1]{\textcolor{teal}{\textbf{[Dario]} #1}}
+
+% ---------- Shared notation (follows Sanchez's slides) ----------
+% Use ONLY these macros so both of us write the same symbols.
+\newcommand{\X}{\mathbf{X}}            % n x p predictor matrix (centered)
+\newcommand{\y}{\mathbf{y}}            % n x 1 response (centered)
+\newcommand{\Z}{\mathbf{Z}}            % n x M matrix of components
+\newcommand{\W}{\mathbf{W}}            % weights
+\newcommand{\Wstar}{\mathbf{W}^{*}}    % weights w.r.t. original X
+\renewcommand{\P}{\mathbf{P}}          % X-loadings
+\newcommand{\E}{\mathbf{E}}            % X-residuals
+\newcommand{\e}{\mathbf{e}}            % y-residuals
+\newcommand{\w}{\mathbf{w}}            % weight vector w_h
+\newcommand{\z}{\mathbf{z}}            % component (score) z_h
+\newcommand{\p}{\mathbf{p}}            % loading vector p_h
+\newcommand{\dvec}{\mathbf{d}}         % PLS coefficients on components
+\newcommand{\bpls}{\bm{\beta}^{\mathrm{PLS}}}
+\newcommand{\bols}{\bm{\beta}^{\mathrm{OLS}}}
+\newcommand{\T}{^{\top}}               % transpose

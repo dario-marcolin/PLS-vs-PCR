@@ -1,0 +1,44 @@
+\section{Empirical illustration}
+\label{sec:empirical}
+
+We compare PLS and PCR on simulated data: since the true model is known, we can check whether each method finds the directions of $\X$ that actually matter for $\y$.
+
+\paragraph{Implementation.}
+\label{subsec:implementation}
+Both methods are coded from scratch in Python. PLS follows Algorithm~\ref{alg:pls} and maps back to the original variables via $\Wstar$; PCR performs PCA via the eigendecomposition of $\X\T\X$ and then regresses $\y$ on the first $M$ components. Predictions coincide with scikit-learn (\texttt{PLSRegression}; \texttt{PCA} + \texttt{LinearRegression}) up to numerical precision, and with $M = p$ both methods reproduce OLS. The code is in the notebook \texttt{PLS\_vs\_PCR\_empirical\_example.ipynb}.
+
+\paragraph{Simulation design.}
+\label{subsec:design}
+We generate 10 predictors in two independent blocks of five, each multivariate normal with zero mean and within-block correlation 0.5: $x_1,\dots,x_5$ have standard deviation 3, $x_6,\dots,x_{10}$ standard deviation 1. The response follows $\y = \X\boldsymbol\beta + \boldsymbol\varepsilon$, $\boldsymbol\varepsilon \sim N(\mathbf 0, \mathbf I_n)$, under two scenarios: in Scenario A, $\y$ depends only on $x_6,\dots,x_{10}$ ($\beta_j = 1$); in Scenario B, only on $x_1,\dots,x_5$ ($\beta_j = 1/3$, so that the signal variance is 15 in both). Hence, in Scenario A the information about $\y$ lies in the low-variance directions of $\X$, in Scenario B in the high-variance ones.
+In each of 200 replications, we simulate a training sample ($n = 40$) and a test sample ($n = 5000$); predictors are centered but not standardized, which would remove the variance difference between blocks. For each $M = 1,\dots,10$ we fit both methods on the training sample and compute the test mean squared error (MSE); we also choose $M$ by 5-fold cross-validation (CV) on the training sample only.
+
+\paragraph{Results.}
+\label{subsec:results}
+In Scenario A (Figure~\ref{fig:mse}, left), the PCR test MSE stays close to $\operatorname{Var}(\y) \approx 16$ for $M \le 5$ and drops sharply at $M = 6$: the first five components capture the irrelevant high-variance block, and the sixth is the first one related to $\y$. The PLS test MSE is already close to its minimum with three components, because its components are built using $\y$. Both reach a similar minimum (about 1.3), slightly below OLS (1.37).
+In Scenario B (right panel), both methods do best with 1--2 components, well below OLS. As $M$ grows, the PLS error rises faster than that of PCR: extra PLS components start fitting the noise in $\y$. PLS has no real advantage when $\y$ depends on the high-variance directions of $\X$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/mse_vs_M.pdf}
+  \caption{Mean test MSE over 200 replications against $M$. Left: Scenario A. Right: Scenario B. Dashed: OLS. Dotted: noise variance $\sigma^2$.}
+  \label{fig:mse}
+\end{figure}
+
+When $M$ is chosen by CV (Table~\ref{tab:results}), PLS selects fewer components than PCR in both scenarios, while the test MSE at the selected $M$ is similar. The main difference is therefore not the minimum error each method can reach, but the number of components needed to reach it, for the reason discussed in Section~\ref{sec:pls-vs-pcr}.
+
+\begin{table}[H]
+\centering\small
+\caption{CV-selected $M$ (mean) and test MSE at that $M$, 200 replications.}
+\label{tab:results}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Scenario A} & \multicolumn{2}{c}{Scenario B} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & $M$ & MSE & $M$ & MSE \\
+\midrule
+OLS & 10  & 1.369 & 10  & 1.369 \\
+PCR & 7.5 & 1.340 & 3.4 & 1.190 \\
+PLS & 4.8 & 1.315 & 1.6 & 1.169 \\
+\bottomrule
+\end{tabular}
+\end{table}

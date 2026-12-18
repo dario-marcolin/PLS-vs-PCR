@@ -1,0 +1,73 @@
+% =====================================================================
+% SECTION 3: THE PLS ALGORITHM                  (~1.5 pages)
+% Owner: Person A (theory)
+% Main source: Sanchez slides \citep{sanchez_pls}, NOT ISLR
+% =====================================================================
+\section{The PLS algorithm}
+\label{sec:algorithm}
+
+\subsection{Preprocessing}
+\label{subsec:preprocessing}
+
+Before the components are built, each predictor and the response are mean-centered, i.e.\ $x_{ij} \leftarrow x_{ij} - \bar{x}_j$ and $y_i \leftarrow y_i - \bar{y}$. Centering is required by the algorithm, since the components are linear combinations of the predictors with no constant term, and only with zero-mean variables is $\X\T\y$ proportional to the covariances with the response. Scaling the predictors by their standard deviations is instead a modeling choice: since PLS is scale-sensitive, scaling is recommended when predictors are measured in different units.
+
+\subsection{The first component, step by step}
+\label{subsec:first-component}
+
+First, we set $\X_0 = \X$ and $\y_0 = \y$, where the subscript $0$ indicates that no component has been extracted yet. We seek a first component $\z_1 = \X_0\w_1$, where $\w_1$ is a $p \times 1$ vector of weights obtained as $\w_1 = \X_0\T\y_0$ and then normalized to unit norm. Each weight is therefore
+\[
+w_{1j} = \frac{\operatorname{Cov}(\mathbf{x}_j, \mathbf{y})}{\sqrt{\sum_{k=1}^{p} \operatorname{Cov}^2(\mathbf{x}_k, \mathbf{y})}},
+\]
+so that, as anticipated in Section~\ref{sec:intuition}, predictors that covary more strongly with the response receive larger weights. The normalization only fixes the scale of $\w_1$, which is otherwise arbitrary, and does not affect the fitted values.
+
+We then regress each predictor $\mathbf{x}_j$ on $\z_1$, which gives the vector of loadings $\p_1 = \X_0\T\z_1 / (\z_1\T\z_1)$, describing how much of each predictor is captured by $\z_1$. Similarly, regressing $\y_0$ on $\z_1$ gives the coefficient $d_1 = \y_0\T\z_1 / (\z_1\T\z_1)$, so that the fitted response based on the first component is $\hat{\y} = d_1\z_1$.
+
+Finally, both $\X_0$ and $\y_0$ are deflated with respect to $\z_1$:
+\[
+\X_1 = \X_0 - \z_1\p_1\T, \qquad \y_1 = \y_0 - d_1\z_1.
+\]
+$\X_1$ is the matrix of $\X$-residuals: each of its columns contains only the part of the corresponding predictor that $\z_1$ could not capture, and is therefore orthogonal to $\z_1$. In the same way, $\y_1$ is the part of the response not yet accounted for, which the next component will try to explain.
+
+\subsection{The general algorithm}
+\label{subsec:general-algorithm}
+
+Subsequent components are obtained in the same way from the deflated matrices $\X_{h-1}$ and $\y_{h-1}$, as summarized in Algorithm~\ref{alg:pls}. Up to $\mathrm{rank}(\X)$ components can be extracted; in practice, the number of components $M$ is chosen by cross-validation, as shown in Section~\ref{sec:empirical}.
+
+\begin{algorithm}[H]
+\caption{PLS regression (adapted from \citet{sanchez_pls})}
+\label{alg:pls}
+\DontPrintSemicolon
+\SetKwInOut{Input}{Input}
+\SetKwInOut{Output}{Output}
+\SetKwComment{Cmt}{\hfill$\triangleright$~}{}
+\SetCommentSty{textit}
+
+\Input{centered $\X$ ($n \times p$), centered $\y$ ($n \times 1$), number of components $M$}
+\Output{weights $\W$, components $\Z$, loadings $\P$, coefficients $\dvec$}
+\BlankLine
+$\X_0 \leftarrow \X$, \quad $\y_0 \leftarrow \y$\;
+\For{$h = 1, \dots, M$}{
+  $\w_h \leftarrow \X_{h-1}\T\y_{h-1}$ \Cmt*[r]{weights}
+  $\w_h \leftarrow \w_h / \lVert\w_h\rVert$ \Cmt*[r]{normalization}
+  $\z_h \leftarrow \X_{h-1}\w_h$ \Cmt*[r]{component}
+  $\p_h \leftarrow \X_{h-1}\T\z_h \,/\, \z_h\T\z_h$ \Cmt*[r]{X-loadings}
+  $d_h \leftarrow \y_{h-1}\T\z_h \,/\, \z_h\T\z_h$ \Cmt*[r]{coefficient}
+  $\X_h \leftarrow \X_{h-1} - \z_h\p_h\T$ \Cmt*[r]{deflation of $\X$}
+  $\y_h \leftarrow \y_{h-1} - d_h\z_h$ \Cmt*[r]{deflation of $\y$}
+}
+\end{algorithm}
+
+\subsection{Back to the original variables}
+\label{subsec:back-to-x}
+
+The model estimated through PLS, $\hat{\y} = \Z\dvec$, expresses how much each component contributes to the prediction, but it does not directly provide the effect of each original predictor on the response. This is because, for $h > 1$, each component is a linear combination of the deflated matrix $\X_{h-1}$ rather than of $\X$.
+
+We can solve this by rewriting each component in terms of $\X$. Since $\X_1 = \X - \z_1\p_1\T = \X(\mathbf{I} - \w_1\p_1\T)$, the second component becomes
+\[
+\z_2 = \X_1\w_2 = \X(\mathbf{I} - \w_1\p_1\T)\w_2 = \X\w_2^*.
+\]
+Iterating this argument, every component can be written as $\z_h = \X\w_h^*$, so that $\Z = \X\Wstar$ with $\Wstar = [\w_1^*, \dots, \w_M^*]$, and therefore
+\[
+\hat{\y} = \Z\dvec = \X\Wstar\dvec = \X\bpls, \qquad \bpls = \Wstar\dvec.
+\]
+The coefficients $\bpls$ are not parameters of the PLS model, but post-hoc quantities used for prediction and interpretation \citep{sanchez_pls}, and they generally differ from the OLS estimates. Finally, since the model is fitted on centered data, the intercept is recovered as $\hat\beta_0 = \bar{y} - \bar{\mathbf{x}}\T\bpls$.

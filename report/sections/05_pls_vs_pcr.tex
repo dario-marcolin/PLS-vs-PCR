@@ -1,0 +1,24 @@
+\section{PLS versus PCR}
+\label{sec:pls-vs-pcr}
+
+Both methods replace the $p$ predictors with $M$ components and regress $\y$ on them; the difference lies in how the components are built.
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+ & PCR & PLS \\
+\midrule
+Direction chosen to & maximize $\operatorname{Var}(\X\w)$ & maximize $\operatorname{Cov}(\X\w, \y)$ \\
+Looks at $\y$ to build components & No (unsupervised) & Yes (supervised) \\
+With all components & Gives OLS & Gives OLS \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+PCR is a two-stage method: first compress $\X$ without looking at $\y$, then regress. It implicitly assumes that the directions along which the predictors vary most are the ones that explain $\y$, which is often reasonable but not guaranteed. PLS removes this assumption by letting $\y$ guide the compression.
+
+\paragraph{An example where they differ.}
+Take two predictors: $x_1$ varies a lot (variance $9$) but is unrelated to $y$; $x_2$ varies little (variance $0.25$) but drives $y = 4x_2 + \varepsilon$. For instance, $x_1$ is the daily number of visitors in a shopping street, which fluctuates widely, and $x_2$ a small, steady indicator that actually determines sales $y$. PCR with one component picks the direction of largest variance, $x_1$: the score is unrelated to $y$ and the model predicts no better than the mean, so PCR needs both components to recover $x_2$. PLS computes the weights from the covariances, $\operatorname{Cov}(x_1, y) = 0$ and $\operatorname{Cov}(x_2, y) = 4 \times 0.25 = 1$, hence $w_1 = (0, 1)$: the first score is $x_2$ itself, and one component is enough. Conversely, if $\y$ depends mostly on the high-variance directions of $\X$, PCR and PLS choose nearly the same components. The two methods differ only when the useful information is not on the dominant directions of $\X$, which, with standardized predictors, happens when groups of correlated predictors dominate the variance of $\X$ while the signal lies elsewhere.
+
+\paragraph{Practical trade-offs.}
+Because PLS uses $\y$ to build its components, it can reduce the bias of the compressed model (it keeps relevant directions that PCR may discard), but it can increase its variance (the components partly adapt to the noise in $\y$). As noted by \citet{james2021}, the result is that PLS often does not outperform PCR or ridge regression in practice. PCR has the advantage of simplicity: its components do not depend on $\y$, so they can be reused for several response variables. Both methods require choosing the scale of the predictors and the number of components $M$, usually by cross-validation. The choice between them is therefore an empirical question, to be settled by comparing cross-validated prediction errors.
